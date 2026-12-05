@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Наш семейный день — развивающие игры для детей 7 лет | Подготовка к школе с Яшей</title>
+<meta name="description" content="Онлайн-занятие «Наш семейный день» для детей 7 лет: распорядок дня, дни недели, часы и время, семейные обязанности. Играем вместе с папильоном Яшей, Наташей и Баловашкой!">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { width:100%; }
+  body { font-family:'Segoe UI', Arial, sans-serif; background:#EAF6EE; }
+  .app { width:100%; max-width:960px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; align-items:center; }
+  .screen { display:none; width:100%; flex-direction:column; align-items:center; padding:14px 10px calc(150px + env(safe-area-inset-bottom)); min-height:100vh; background:linear-gradient(180deg,#EAF6EE,#DFF0DF); }
+  .screen.on { display:flex; }
+  h1 { color:#2E7D32; font-size:clamp(30px,7vw,50px); text-align:center; margin:6px 0 2px; }
+  h2 { color:#2E7D32; font-size:clamp(24px,5.6vw,40px); text-align:center; margin:8px 4px 6px; }
+  p { color:#1A1A1A; font-size:clamp(22px,5.2vw,34px); text-align:center; }
+  .sub { color:#1A1A1A; font-size:clamp(20px,4.8vw,30px); text-align:center; }
+  .feedback { color:#1A1A1A; font-size:clamp(24px,5.4vw,36px); font-weight:bold; text-align:center; }
+  .green { color:#2E7D32; }
+  .vw { color:#D32F2F; }
+  .cn { color:#0D3C8F; }
+  .btn { background:#fff; border:3px solid #2E7D32; color:#1A1A1A; font-weight:bold; font-size:clamp(17px,3.8vw,24px); border-radius:14px; padding:10px 22px; min-height:56px; cursor:pointer; touch-action:manipulation; }
+  .btn:active { transform:scale(.96); }
+  .btn.green { background:#2E7D32; color:#fff; }
+  .topbar { width:100%; max-width:760px; display:flex; justify-content:space-between; align-items:center; padding:6px 4px; }
+  .topbar .num { color:#2E7D32; font-size:clamp(20px,4.4vw,30px); font-weight:bold; }
+  .topbar .stars { font-size:clamp(18px,4vw,26px); letter-spacing:2px; }
+  .herohead { display:flex; align-items:center; justify-content:center; gap:10px; margin:4px 0 8px; }
+  .herohead img { width:clamp(72px,17vw,110px); height:clamp(72px,17vw,110px); border-radius:50%; object-fit:cover; border:3px solid #C8E6C9; }
+  /* карточки-ответы: БЕЗ рамок, выбранная — лёгкое увеличение */
+  .card { cursor:pointer; touch-action:manipulation; transition:transform .15s, opacity .2s; }
+  .card img { width:100%; height:100%; object-fit:cover; display:block; border-radius:10px; }
+  .card.pick { transform:scale(1.1); }
+  .dim .card { opacity:.3; }
+  .shake { animation:shake .4s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  /* лента дня */
+  .parts { width:100%; max-width:min(760px,96vw); display:flex; flex-direction:column; gap:8px; }
+  .part { background:#F1F8EE; border:2px solid #C8E6C9; border-radius:12px; padding:6px; }
+  .part .ptitle { color:#2E7D32; font-size:clamp(20px,4.6vw,28px); font-weight:bold; text-align:center; }
+  .slots { display:flex; gap:8px; justify-content:center; }
+  .slot { width:min(28vw,200px); height:min(28vw,200px); border:3px dashed #A5D6A7; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; background:#fff; cursor:pointer; touch-action:manipulation; }
+  .slot img { width:100%; height:80%; object-fit:cover; }
+  .slot .cap { font-size:clamp(13px,3vw,18px); color:#1A1A1A; font-weight:bold; padding:0 2px; }
+  .slot.full { border-style:solid; border-color:#C8E6C9; cursor:default; }
+  .cardsrow { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:min(760px,96vw); }
+  .cardsrow .card { width:min(28vw,250px); height:min(28vw,250px); }
+  /* поезд */
+  .trainwrap { width:100%; max-width:min(760px,96vw); display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; min-height:110px; }
+  .loco { width:min(30vw,170px); height:min(30vw,170px); }
+  .loco img { width:100%; height:100%; object-fit:cover; border-radius:12px; }
+  .wagon { background:#fff; border:3px solid #2E7D32; border-radius:10px; color:#1A1A1A; font-weight:bold; font-size:clamp(15px,3.4vw,20px); padding:8px 10px; text-align:center; white-space:nowrap; }
+  .wagon.done { background:#DFF0DF; border-color:#C8E6C9; }
+  .wagonpick { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }  .wagonpick.col { flex-direction:column; align-items:center; }
+  .wagonpick .wagon { cursor:pointer; touch-action:manipulation; }
+  /* часы */
+  .clock { width:min(38vw,190px); height:min(38vw,190px); border-radius:50%; background:#fff; border:5px solid #2E7D32; position:relative; margin:2px 0; }
+  .clock .num { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) rotate(var(--r)) translateY(calc(min(38vw,190px)/-2 + 16px)) rotate(calc(var(--r) * -1)); color:#2E7D32; font-size:clamp(12px,3vw,18px); font-weight:bold; text-align:center; }
+  .clock .num small { font-size:62%; color:#2E7D32; }
+  .clock .hand { position:absolute; left:50%; top:50%; width:5px; height:38%; background:#2E7D32; border-radius:4px; transform-origin:50% 100%; transform:translate(-50%,-100%) rotate(0deg); transition:transform 1.1s ease; }
+  .clock .pin { position:absolute; left:50%; top:50%; width:14px; height:14px; background:#2E7D32; border-radius:50%; transform:translate(-50%,-50%); }
+  /* сосочки-лапки */
+  .pets { display:flex; gap:10px; justify-content:center; align-items:flex-start; }
+  .pet { display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .pet img { width:min(38vw,230px); height:min(38vw,230px); object-fit:cover; border-radius:12px; }
+  .laps { display:flex; gap:6px; }
+  .lap { width:clamp(38px,9vw,56px); height:clamp(38px,9vw,56px); border-radius:50%; background:#A5D6A7; border:none; cursor:pointer; touch-action:manipulation; transition:background .2s, transform .15s; }
+  .lap.lit { background:#2E7D32; transform:scale(1.12); }
+  .sosrow { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; max-width:min(700px,94vw); }
+  .sos { width:clamp(46px,10.5vw,68px); height:clamp(46px,10.5vw,68px); cursor:pointer; touch-action:manipulation; transition:opacity .3s, transform .15s; }
+  .sos img { width:100%; height:100%; object-fit:cover; border-radius:10px; }
+  .sos.eaten { opacity:.35; transform:scale(.92); }
+  .opts { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:8px 0; }
+  .opt { background:#fff; border:3px solid #2E7D32; color:#1A1A1A; font-weight:bold; font-size:clamp(22px,5.4vw,34px); border-radius:14px; min-width:76px; min-height:64px; padding:8px 18px; cursor:pointer; touch-action:manipulation; }
+  .opt.ok { background:#DFF0DF; }
+  /* карточки-часы */
+  .chasgrid { display:flex; flex-direction:column; gap:10px; align-items:center; width:100%; max-width:min(760px,96vw); }
+  .chasgrid .card { width:min(92vw,600px); height:clamp(150px,22vh,260px); }
+  .chasgrid .card img { border-radius:14px; }
+  .chasgrid.wide { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; justify-items:center; }
+  .chasgrid.wide .card { width:min(40vw,280px); height:min(40vw,280px); }
+  #d7grid .card { width:min(30vw,260px); height:min(30vw,260px); }
+  /* видео */
+  .vbox { width:100%; max-width:min(760px,96vw); }
+  .vbox video { width:100%; max-height:36vh; object-fit:contain; display:block; background:transparent; }
+  .vbtns { display:flex; gap:12px; justify-content:center; margin-top:10px; flex-wrap:wrap; }
+  /* пословицы */
+  .posl { font-family:Georgia, 'Times New Roman', serif; font-style:italic; color:#2E7D32; font-size:clamp(26px,6vw,40px); text-align:center; margin:10px 4px; }
+  /* награда */
+  .reward { display:none; flex-direction:column; align-items:center; gap:8px; margin-top:8px; }
+  .reward.show { display:flex; }
+  .reward img { height:min(46vh,340px); max-width:92vw; object-fit:contain; border-radius:16px; }
+  .reward .big { color:#2E7D32; font-size:clamp(30px,7vw,48px); font-weight:bold; }
+  .fx-bounce { animation:fxb .9s ease; }
+  @keyframes fxb { 0%,100%{transform:translateY(0)} 30%{transform:translateY(-22px)} 60%{transform:translateY(0)} 80%{transform:translateY(-10px)} }
+  .fx-blink { animation:fxbl .5s linear 3; }
+  @keyframes fxbl { 50%{opacity:.25} }
+  .fx-swing { animation:fxsw 1.4s ease-in-out 2; transform-origin:50% 0%; }
+  @keyframes fxsw { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-10deg)} 75%{transform:rotate(10deg)} }
+  .fadein { animation:fadin .5s ease; }
+  @keyframes fadin { from{opacity:0; transform:scale(.94)} to{opacity:1; transform:scale(1)} }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ТИТУЛ -->
+<div class="screen on" id="scr-title">
+  <div class="vbox" style="max-width:min(420px,80vw)">
+    <video id="logoV" muted loop playsinline preload="auto" poster="video/logo_poster.jpg" src="video/logo.mp4" style="width:100%;max-height:42vh;object-fit:contain;background:transparent;"></video>
+  </div>
+  <img id="vseTroe" src="images/vse_troe.jpg" onerror="this.style.display='none'" alt="" style="width:min(210px,46vw);height:min(210px,46vw);object-fit:cover;border-radius:16px;border:3px solid #C8E6C9;">
+  <h1>Наш семейный день</h1>
+  <p class="sub green">Развивающие игры для детей 7 лет</p>
+  <p class="sub" style="margin-top:4px;">с Яшей, Наташей и Баловашкой 🐾</p>
+  <div style="margin-top:14px;"><button class="btn" onclick="startGame()">▶ Играть</button></div>
+</div>
+
+<!-- ВИДЕО-НАЧАЛО -->
+<div class="screen" id="scr-vhod">
+  <div class="topbar"><span class="num">Начало</span><span class="stars" id="st1">☆☆☆☆☆☆</span></div>
+  <div class="vbox">
+    <video id="vVhod" playsinline preload="auto" poster="video/vhod_poster.jpg" src="video/vhod.mp4"></video>
+  </div>
+  <p class="sub" style="font-size:clamp(18px,4.4vw,26px);margin-top:14px;">Будильник утром будит нас: кому-то нужно в школьный класс, кому-то нужно на работу — у всех свои заботы.</p>
+  <div class="vbtns">
+    <button class="btn" onclick="playVid('vVhod')">▶ Послушать</button>
+    <button class="btn" onclick="goScreen('scr-d1')">Дальше ➡</button>
+  </div>
+</div>
+
+<!-- ЗАДАНИЕ 1. ОДИН ДЕНЬ СЕМЬИ -->
+<div class="screen" id="scr-d1">
+  <div class="topbar"><span class="num">Задание 1 из 6</span><span class="stars" id="st2">☆☆☆☆☆☆</span></div>
+  <div class="herohead" style="margin:2px 0 2px;"><img src="images/balovashka_ura.jpg" alt="Баловашка" style="width:clamp(56px,13vw,84px);height:clamp(56px,13vw,84px);"><h2 style="margin:0;font-size:clamp(22px,5.2vw,36px);">Помоги Баловашке!</h2></div>
+  <div class="part fadein" style="width:100%;max-width:min(760px,96vw);">
+    <div class="ptitle" id="d1pt">☀️ Утро</div>
+    <div class="slots" id="d1slots"></div>
+  </div>
+  <div class="cardsrow" id="d1cards" style="margin-top:8px;"></div>
+  <div class="reward" id="d1rew">
+    <img src="images/balovashka_serdechki.jpg" alt="Баловашка">
+    <div class="big">Молодец!</div>
+    <div class="vbtns">
+      <button class="btn" onclick="goScreen('scr-d1')">🔄 Ещё разок</button>
+      <button class="btn green" onclick="goScreen('scr-d2')">Дальше ➡</button>
+    </div>
+  </div>
+  <button class="btn" id="d1skip" style="display:none;margin-top:10px;" onclick="skipD1()">Пропустить ➡</button>
+</div>
+
+<!-- ЗАДАНИЕ 2. ПОЕЗД НЕДЕЛИ -->
+<div class="screen" id="scr-d2">
+  <div class="topbar"><span class="num">Задание 2 из 6</span><span class="stars" id="st3">☆☆☆☆☆☆</span></div>
+  <div class="herohead"><img src="images/yasha_ura.jpg" alt="Яша"></div>
+  <h2 style="margin:0;font-size:clamp(20px,4.8vw,32px);">Помоги Яше: собери вагончики недели!</h2>
+  <div class="trainwrap" id="d2train">
+    <div class="loco"><img src="images/parovoz.jpg" alt="Паровозик"></div>
+    <div id="d2done" style="display:flex;flex-direction:column;gap:6px;align-items:center;"></div>
+  </div>
+  <div class="wagonpick" id="d2pick"></div>
+  <div class="reward" id="d2rew">
+    <img src="images/yasha_serdechki.jpg" alt="Яша">
+    <div class="big">Молодец!</div>
+    <div class="vbtns">
+      <button class="btn" onclick="goScreen('scr-d2')">🔄 Ещё разок</button>
+      <button class="btn green" onclick="goScreen('scr-d3')">Дальше ➡</button>
+    </div>
+  </div>
+  <button class="btn" id="d2skip" style="display:none;margin-top:10px;" onclick="skipD2()">Пропустить ➡</button>
+</div>
+
+<!-- ЗАДАНИЕ 3. ВОЛШЕБНЫЕ ЧАСЫ -->
+<div class="screen" id="scr-d3">
+  <div class="topbar"><span class="num">Задание 3 из 6</span><span class="stars" id="st4">☆☆☆☆☆☆</span></div>
+  <div class="herohead" style="margin:2px 0 2px;"><img src="images/natasha_ura.jpg" alt="Наташа" style="width:clamp(56px,13vw,84px);height:clamp(56px,13vw,84px);"><h2 style="margin:0;font-size:clamp(22px,5.2vw,36px);">Помоги Наташе: волшебные часы!</h2></div>
+  <img id="d3pic" src="images/den_igra.jpg" alt="" style="display:none;height:clamp(56px,7vh,90px);border-radius:12px;margin:3px 0;">
+  <div class="clock" id="d3clock"></div>
+  <p id="d3task" class="feedback" style="max-width:min(760px,94vw);font-size:clamp(19px,4.4vw,28px);"></p>
+  <p class="sub green" id="d3expr" style="font-size:clamp(28px,6.6vw,44px);font-weight:bold;"></p>
+  <div class="opts" id="d3opts"></div>
+  <div class="reward" id="d3rew">
+    <img src="images/natasha_serdechki.jpg" alt="Наташа">
+    <div class="big">Молодец!</div>
+    <div class="vbtns">
+      <button class="btn" onclick="goScreen('scr-d3')">🔄 Ещё разок</button>
+      <button class="btn green" onclick="goScreen('scr-posl')">Дальше ➡</button>
+    </div>
+  </div>
+  <button class="btn" id="d3skip" style="display:none;margin-top:10px;" onclick="skipD3()">Пропустить ➡</button>
+</div>
+
+<!-- ПОСЛОВИЦА-ПЕРЕМЕНКА -->
+<div class="screen" id="scr-posl">
+  <div class="topbar"><span class="num">Переменка</span><span class="stars" id="st5">☆☆☆☆☆☆</span></div>
+  <div class="vbox">
+    <video id="vPosl" playsinline preload="auto" poster="video/poslovica_poster.jpg" src="video/poslovica.mp4"></video>
+  </div>
+  <div class="posl">«Делу — время, потехе — час»</div>
+  <div class="vbtns">
+    <button class="btn" onclick="playVid('vPosl')">▶ Послушать</button>
+    <button class="btn green" onclick="goScreen('scr-d4')">Дальше ➡</button>
+  </div>
+</div>
+
+<!-- ЗАДАНИЕ 4. КАКИЕ БЫВАЮТ ЧАСЫ -->
+<div class="screen" id="scr-d4">
+  <div class="topbar"><span class="num">Задание 4 из 6</span><span class="stars" id="st6">☆☆☆☆☆☆</span></div>
+  <div class="herohead" style="margin:2px 0 2px;"><img src="images/natasha_ura.jpg" alt="Наташа" style="width:clamp(56px,13vw,84px);height:clamp(56px,13vw,84px);"><h2 style="margin:0;font-size:clamp(22px,5.2vw,36px);">Какие бывают часы?</h2></div>
+  <p id="d4q" class="feedback" style="max-width:min(760px,94vw);"></p>
+  <div class="chasgrid wide" id="d4grid"></div>
+  <div class="reward" id="d4rew">
+    <img src="images/natasha_serdechki.jpg" alt="Наташа">
+    <div class="big">Молодец!</div>
+    <div class="vbtns">
+      <button class="btn" onclick="goScreen('scr-d4')">🔄 Ещё разок</button>
+      <button class="btn green" onclick="goScreen('scr-d6')">Дальше ➡</button>
+    </div>
+  </div>
+  <button class="btn" id="d4skip" style="display:none;margin-top:10px;" onclick="skipD4()">Пропустить ➡</button>
+</div>
+
+<!-- ЗАДАНИЕ 6. ЛАПКИ И СОСИСКИ -->
+<div class="screen" id="scr-d6">
+  <div class="topbar"><span class="num">Задание 6 из 6</span><span class="stars" id="st8">☆☆☆☆☆☆</span></div>
+  <div class="herohead" style="margin:2px 0 2px;"><img src="images/yasha_ura.jpg" alt="Яша" style="width:clamp(56px,13vw,84px);height:clamp(56px,13vw,84px);"><h2 style="margin:0;font-size:clamp(22px,5.2vw,36px);">Помоги Яше: лапки и сосиски!</h2></div>
+  <div id="d6r1">
+    <p class="sub">У Яши 4 лапы, у Мурзика — тоже 4. Посчитай лапки!</p>
+    <div class="pets">
+      <div class="pet"><img src="images/yasha_ura.jpg" alt="Яша"><div class="laps" id="lapsY"></div></div>
+      <div class="pet"><img src="images/murzik.jpg" alt="Мурзик"><div class="laps" id="lapsM"></div></div>
+    </div>
+    <p class="feedback green" id="d6cnt1" style="margin:6px 0;">Лапок посчитано: 0</p>
+    <p class="sub" id="d6ex1" style="font-weight:bold;font-size:clamp(28px,6.6vw,44px);">4 + 4 = ?</p>
+    <p class="sub">Сколько всего лап?</p>
+    <div class="opts">
+      <button class="opt" onclick="d6ans1(6)">6</button>
+      <button class="opt" onclick="d6ans1(8)">8</button>
+      <button class="opt" onclick="d6ans1(10)">10</button>
+    </div>
+  </div>
+  <div id="d6r2" style="display:none;">
+    <p class="sub">Мама купила 10 сосисок. Яша съел 3, а Мурзик — 2. Нажми на сосиски, которые они съели!</p>
+    <div class="sosrow" id="d6sos"></div>
+    <p class="feedback green" id="d6cnt2" style="margin:6px 0;">Съедено: 0 из 5</p>
+    <p class="sub" id="d6ex2" style="font-weight:bold;font-size:clamp(28px,6.6vw,44px);">10 − 3 − 2 = ?</p>
+    <div id="d6q2" style="display:none;">
+      <p class="sub">Сколько сосисок осталось?</p>
+      <div class="opts">
+        <button class="opt" onclick="d6ans2(4)">4</button>
+        <button class="opt" onclick="d6ans2(5)">5</button>
+        <button class="opt" onclick="d6ans2(7)">7</button>
+      </div>
+    </div>
+  </div>
+  <div class="reward" id="d6rew">
+    <img src="images/yasha_serdechki.jpg" alt="Яша">
+    <div class="big">Молодец!</div>
+    <div class="vbtns">
+      <button class="btn" onclick="goScreen('scr-d6')">🔄 Ещё разок</button>
+      <button class="btn green" onclick="goScreen('scr-d7')">Дальше ➡</button>
+    </div>
+  </div>
+  <button class="btn" id="d6skip" style="display:none;margin-top:10px;" onclick="skipD6()">Пропустить ➡</button>
+</div>
+
+<!-- ЗАДАНИЕ 7. НАЙДИ ОДИНАКОВЫЕ -->
+<div class="screen" id="scr-d7">
+  <div class="topbar"><span class="num">Задание 6 из 6</span><span class="stars" id="st9">☆☆☆☆☆☆</span></div>
+  <div class="herohead" style="margin:2px 0 2px;"><img src="images/natasha_ura.jpg" alt="Наташа" style="width:clamp(56px,13vw,84px);height:clamp(56px,13vw,84px);"><h2 style="margin:0;font-size:clamp(22px,5.2vw,36px);">Найди одинаковые часы!</h2></div>
+  <p class="sub" id="d7sub">Только двое часов одинаковые — найди пару!</p>
+  <div class="chasgrid wide" id="d7grid"></div>
+  <div class="reward" id="d7rew">
+    <img src="images/natasha_serdechki.jpg" alt="Наташа">
+    <div class="big">Молодец!</div>
+    <div class="vbtns">
+      <button class="btn" onclick="goScreen('scr-d7')">🔄 Ещё разок</button>
+      <button class="btn green" onclick="goScreen('scr-itog')">Дальше ➡</button>
+    </div>
+  </div>
+  <button class="btn" id="d7skip" style="display:none;margin-top:10px;" onclick="skipD7()">Пропустить ➡</button>
+</div>
+
+<!-- ИТОГ-ПОСЛОВИЦА -->
+<div class="screen" id="scr-itog">
+  <div class="topbar"><span class="num">Итог</span><span class="stars" id="st10">☆☆☆☆☆☆</span></div>
+  <div class="vbox">
+    <video id="vItog" playsinline preload="auto" poster="video/itog_poster.jpg" src="video/itog.mp4"></video>
+  </div>
+  <div class="posl">«На солнышке тепло, у мамочки добро»</div>
+  <div class="vbtns">
+    <button class="btn" onclick="playVid('vItog')">▶ Послушать</button>
+    <button class="btn green" onclick="goScreen('scr-final')">Дальше ➡</button>
+  </div>
+</div>
+
+<!-- ФИНАЛ -->
+<div class="screen" id="scr-final">
+  <div style="font-size:clamp(40px,9vw,64px);letter-spacing:6px;">⭐⭐⭐</div>
+  <div class="vbox">
+    <video id="vZvez" playsinline preload="auto" poster="video/zvezdochka.jpg" src="video/zvezdochka.mp4"></video>
+  </div>
+  <div class="vbtns">
+    <button class="btn" onclick="playVid('vZvez')">▶ Посмотреть: звёздочка!</button>
+  </div>
+  <div style="background:#F1F8EE;border:2px solid #C8E6C9;border-radius:14px;padding:12px;max-width:min(760px,94vw);margin-top:12px;">
+    <p class="sub green" style="font-weight:bold;">Маме 💛</p>
+    <p class="sub">Обсудите с малышом, какие у него есть обязанности по дому. Вместе с ребёнком составьте расписание на завтра: во сколько встаём, когда прогулка, когда игры.</p>
+  </div>
+  <div class="vbtns" style="margin-top:12px;">
+    <button class="btn" id="d10again" style="display:none;" onclick="playAgain()">🔄 Сыграть ещё раз</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+'use strict';
+/* ===== ЗВУК ===== */
+var curAudio = null;
+var voiceTimers = [];
+function hush() {
+  if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; }
+  document.querySelectorAll('video').forEach(function (v) { try { if (!v.muted) v.pause(); } catch (e) {} });
+  voiceTimers.forEach(clearTimeout); voiceTimers = [];
+}
+function playSound(name, after) {
+  hush();
+  var a = new Audio('sounds/' + name + '.mp3');
+  curAudio = a;
+  a.play().catch(function () {});
+  if (after) {
+    a.addEventListener('ended', function () { if (curAudio === a) curAudio = null; after(); }, { once: true });
+  }
+}
+var GOODS = ['good_molodec', 'good_umnichka', 'good_verno', 'good_da', 'good_tochno', 'good_konechno', 'good_horosho', 'good_ugu', 'good_vnimatelnyj'];
+var BADS = ['bad_pochti', 'bad_podumaj', 'bad_ne_sovsem'];
+var gi = 0, bi = 0;
+function praise() { playSound(GOODS[gi % GOODS.length]); gi++; }
+function almost() { playSound(BADS[bi % BADS.length]); bi++; }
+function playVid(id) {
+  var v = document.getElementById(id);
+  hush();
+  v.muted = false;
+  v.play().catch(function () { v.muted = true; v.play().catch(function () {}); });
+}
+
+/* ===== ЭКРАНЫ ===== */
+var curScreen = 'scr-title';
+function showScreen(id) {
+  hush();
+  var el = document.getElementById(id);
+  document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('on'); });
+  el.classList.add('on');
+  curScreen = id;
+  if (id === 'scr-title') { var lv = document.getElementById('logoV'); lv.play().catch(function () {}); }
+  if (id === 'scr-vhod') { preloadV('vVhod'); }
+  if (id === 'scr-posl') { preloadV('vPosl'); }
+  if (id === 'scr-itog') { preloadV('vItog'); }
+  if (id === 'scr-final') { preloadV('vZvez'); }
+  window.scrollTo(0, 0);
+}
+function goScreen(id) { showScreen(id); }
+function preloadV(id) { var v = document.getElementById(id); v.preload = 'auto'; v.load(); }
+
+
+/* покраска гласных */
+function pw(text) {
+  var out = '';
+  for (var i = 0; i < text.length; i++) {
+    var ch = text[i];
+    if ('аеёиоуыэюяАЕЁИОУЫЭЮЯ'.indexOf(ch) >= 0) out += '<span class="vw">' + ch + '</span>';
+    else out += '<span class="cn">' + ch + '</span>';
+  }
+  return out;
+}
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+/* ===== ТИТУЛ ===== */
+function startGame() {
+  /* голос звучит НА ТИТУЛЕ (экран с логотипом и темой), переход — после фразы;
+     страховка: если звук не сыграл, уходим через 9 секунд */
+  var moved = false;
+  var waitTitle;
+  function goVhod() { if (moved) return; moved = true; clearTimeout(waitTitle); goScreen('scr-vhod'); }
+  waitTitle = setTimeout(goVhod, 9000);
+  playSound('title_intro', goVhod);
+}
+
+/* ===== ЗАДАНИЕ 1. ОДИН ДЕНЬ СЕМЬИ (волны: утро → день → вечер) ===== */
+var D1P = [
+  { title: '☀️ Что мы делаем утром?', items: [{ img: 'utro_zavtrak', name: 'Завтрак' }, { img: 'utro_zubki', name: 'Чистим зубы' }] },
+  { title: '🌤️ Что мы делаем днём?', items: [{ img: 'den_obed', name: 'Обед' }, { img: 'den_uchenie', name: 'Учёба' }] },
+  { title: '🌙 Что мы делаем вечером?', items: [{ img: 'vecher_dom', name: 'Игры дома' }, { img: 'vecher_son', name: 'Сон' }] }
+];
+var d1p = 0, d1Err = 0, d1Busy = false;
+function resetD1() {
+  d1p = 0; d1Err = 0; d1Busy = false;
+  document.getElementById('d1skip').style.display = 'none';
+  document.getElementById('d1rew').classList.remove('show');
+  buildD1();
+}
+function buildD1() {
+  var part = D1P[d1p];
+  document.getElementById('d1pt').textContent = part.title;
+  var slots = document.getElementById('d1slots');
+  slots.innerHTML = '';
+  part.items.forEach(function () {
+    var s = document.createElement('div');
+    s.className = 'slot';
+    slots.appendChild(s);
+  });
+  var decoy;
+  if (d1p === 0) decoy = { img: 'vecher_son', name: 'Сон' };           // утро: ловушка — сон
+  else if (d1p === 1) decoy = { img: 'utro_zavtrak', name: 'Завтрак' };  // день: ловушка — завтрак
+  else decoy = { img: 'utro_zavtrak', name: 'Завтрак' };                 // вечер: ловушка — завтрак
+  /* «Чистим зубы» ловушкой НЕ бывает: вечером тоже чистят зубки */
+  var cand = shuffle(part.items.concat([decoy]));
+  var c = document.getElementById('d1cards');
+  c.innerHTML = '';
+  cand.forEach(function (it) {
+    var d = document.createElement('div');
+    d.className = 'card';
+    d.innerHTML = '<img src="images/' + it.img + '.jpg" alt=""><div class="sub" style="font-size:clamp(15px,3.4vw,20px);">' + pw(it.name) + '</div>';
+    d.addEventListener('click', function () { d1pick(it, d); });
+    c.appendChild(d);
+  });
+}
+function d1pick(it, d) {
+  if (d1Busy) return;
+  var part = D1P[d1p];
+  var isIn = part.items.some(function (x) { return x.img === it.img; });
+  if (!isIn) {
+    d1Err++; if (d1Err >= 3) document.getElementById('d1skip').style.display = 'inline-block';
+    almost(); d.classList.add('shake'); setTimeout(function () { d.classList.remove('shake'); }, 450);
+    return;
+  }
+  var slots = document.querySelectorAll('#d1slots .slot');
+  var free = null;
+  slots.forEach(function (s) { if (!s.classList.contains('full') && !free) free = s; });
+  if (!free) return;
+  free.classList.add('full');
+  free.innerHTML = '<img src="images/' + it.img + '.jpg" alt=""><div class="cap">' + pw(it.name) + '</div>';
+  d.style.display = 'none';
+  praise();
+  var doneAll = true;
+  slots.forEach(function (s) { if (!s.classList.contains('full')) doneAll = false; });
+  if (doneAll) {
+    d1Busy = true;
+    setTimeout(function () {
+      d1p++;
+      if (d1p >= D1P.length) {
+        document.getElementById('d1rew').classList.add('show');
+        playSound('v02');
+        markStar(0);
+      } else { d1Busy = false; buildD1(); }
+    }, 1300);
+  }
+}
+function d1slot(s) { /* слоты не кликаются в волновой версии */ }
+function skipD1() { d1p = D1P.length; document.getElementById('d1rew').classList.add('show'); playSound('v02'); markStar(0); }
+
+/* ===== ЗАДАНИЕ 2. ПОЕЗД НЕДЕЛИ ===== */
+var DAYS = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+var d2next = 0, d2Err = 0, d2Busy = false, d2Order = [];
+function resetD2() {
+  d2next = 0; d2Err = 0; d2Busy = false;
+  d2Order = shuffle([0, 1, 2, 3, 4, 5, 6]);
+  document.getElementById('d2done').innerHTML = '';
+  document.getElementById('d2skip').style.display = 'none';
+  document.getElementById('d2rew').classList.remove('show');
+  buildD2();
+}
+function buildD2() {
+  var p = document.getElementById('d2pick');
+  p.innerHTML = '';
+  d2Order.forEach(function (i) {
+    var b = document.createElement('button');
+    b.className = 'wagon';
+    b.dataset.i = i;
+    b.innerHTML = '<span style="color:#2E7D32;font-weight:bold;">' + (i + 1) + ' · </span>' + pw(DAYS[i]);
+    b.addEventListener('click', function () { wagonD2(i, b); });
+    p.appendChild(b);
+  });
+}
+function wagonD2(i, b) {
+  if (d2Busy) return;
+  if (i !== d2next) {
+    d2Err++; if (d2Err >= 3) document.getElementById('d2skip').style.display = 'inline-block';
+    almost(); b.classList.add('shake'); setTimeout(function () { b.classList.remove('shake'); }, 450);
+    return;
+  }
+  d2Busy = true;
+  var w = document.createElement('div');
+  w.className = 'wagon done';
+  w.innerHTML = '<span style="color:#2E7D32;font-weight:bold;">' + (i + 1) + '</span> ' + pw(DAYS[i]);
+  document.getElementById('d2done').appendChild(w);
+  b.remove();
+  d2next++; d2Busy = false;
+  praise();
+  if (d2next === 7) {
+    document.getElementById('d2rew').classList.add('show');
+    praise();
+    markStar(1);
+  }
+}
+function skipD2() { document.getElementById('d2rew').classList.add('show'); praise(); markStar(1); }
+
+/* ===== ЗАДАНИЕ 3. ВОЛШЕБНЫЕ ЧАСЫ ===== */
+var D3R = [
+  { task: 'Сейчас 7 часов. Пройдёт 1 час. Который час?', expr: '7 + 1 = ?', ok: 8, opts: [6, 8, 9], hand: 8, start: 7, snd: 'v06' },
+  { task: 'Сейчас 8 часов. Пройдёт 6 часов. Который час?', expr: '8 + 6 = ?', ok: 14, opts: [12, 14, 16], hand: 2, start: 8, snd: 'v07' },
+  { task: 'Сейчас 10 часов. Пройдёт 2 часа. Который час?', expr: '10 + 2 = ?', ok: 12, opts: [11, 12, 13], hand: 12, start: 10, snd: 'v08' },
+  { task: 'Сейчас 8 вечера. Пройдёт 2 часа. Который час?', expr: '20 + 2 = ?', ok: 22, opts: [20, 21, 22], hand: 10, start: 8, snd: 'v09' },
+  { task: 'Дети вышли на прогулку в 14 часов. Играли 2 часа. Во сколько дети пошли домой?', expr: '14 + 2 = ?', ok: 16, opts: [15, 16, 17], hand: 4, start: 2, snd: 'v24', img: 'den_igra' }
+];
+var d3r = 0, d3Err = 0, d3Busy = false, d3Timer = null;
+function resetD3() {
+  d3r = 0; d3Err = 0; d3Busy = false; clearTimeout(d3Timer);
+  document.getElementById('d3skip').style.display = 'none';
+  document.getElementById('d3rew').classList.remove('show');
+  buildD3();
+}
+function buildD3() {
+  var cl = document.getElementById('d3clock');
+  var html = '<div class="hand" id="d3hand"></div><div class="pin"></div>';
+  for (var n = 1; n <= 12; n++) {
+    var n2 = (n === 12) ? 24 : n + 12;
+    html += '<span class="num" style="--r:' + (n * 30) + 'deg">' + n + '<small>·' + n2 + '</small></span>';
+  }
+  cl.innerHTML = html;
+  d3show();
+}
+function d3show() {
+  var r = D3R[d3r];
+  var pic = document.getElementById('d3pic');
+  if (r.img) { pic.src = 'images/' + r.img + '.jpg'; pic.style.display = 'block'; }
+  else { pic.style.display = 'none'; }
+  document.getElementById('d3task').textContent = r.task;
+  document.getElementById('d3expr').textContent = r.expr;
+  var st = r.start || 12;
+  document.getElementById('d3hand').style.transition = 'none';
+  document.getElementById('d3hand').style.transform = 'translate(-50%,-100%) rotate(' + ((st % 12) * 30) + 'deg)';
+  setTimeout(function () { document.getElementById('d3hand').style.transition = 'transform 1.1s ease'; }, 60);
+  var o = document.getElementById('d3opts');
+  o.innerHTML = '';
+  shuffle(r.opts.slice()).forEach(function (v) {
+    var b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = v;
+    b.addEventListener('click', function () { d3ans(v, b); });
+    o.appendChild(b);
+  });
+  if (d3r > 0) playSound(r.snd);
+}
+function d3ans(v, b) {
+  if (d3Busy) return;
+  var r = D3R[d3r];
+  if (v !== r.ok) {
+    d3Err++; if (d3Err >= 3) document.getElementById('d3skip').style.display = 'inline-block';
+    almost(); b.classList.add('shake'); setTimeout(function () { b.classList.remove('shake'); }, 450);
+    return;
+  }
+  d3Busy = true;
+  b.classList.add('ok');
+  var curAng = (r.start % 12) * 30;
+  var tgtAng = (r.hand % 12) * 30;
+  if (tgtAng <= curAng) tgtAng += 360; /* всегда ПО часовой */
+  document.getElementById('d3hand').style.transform = 'translate(-50%,-100%) rotate(' + tgtAng + 'deg)';
+  document.getElementById('d3expr').textContent = r.expr.replace('?', r.ok);
+  if (d3r === 4 && r.ok === 16) {
+    /* 5-я задачка: звучит пояснение про 24 часа, награда — после него */
+    playSound('v24b', function () {
+      d3r++;
+      document.getElementById('d3rew').classList.add('show');
+      playSound('v10');
+      markStar(2);
+    });
+    return;
+  }
+  praise();
+  d3Timer = setTimeout(function () {
+    d3r++;
+    if (d3r >= D3R.length) {
+      document.getElementById('d3rew').classList.add('show');
+      praise();
+      markStar(2);
+    } else { d3Busy = false; d3show(); }
+  }, 1700);
+}
+function skipD3() { clearTimeout(d3Timer); d3Busy = false; d3r++; if (d3r >= D3R.length) { document.getElementById('d3rew').classList.add('show'); playSound('v10'); markStar(2); } else d3show(); }
+
+/* ===== ЗАДАНИЕ 4. КАКИЕ БЫВАЮТ ЧАСЫ ===== */
+var D4R = [
+  { q: 'Покажи часы, где песок сыплется сверху вниз', img: 'chasy_pesochnye', opts: ['chasy_pesochnye', 'chasy_nastennye', 'chasy_kukushka'], snd: 'v13', fx: 'fx-bounce' },
+  { q: 'Покажи часы, которые висят на стене', img: 'chasy_nastennye', opts: ['chasy_nastennye', 'chasy_naruchnye', 'chasy_pesochnye'], snd: 'v14', fx: 'fx-swing' },
+  { q: 'Покажи часы, которые носят на руке', img: 'chasy_naruchnye', opts: ['chasy_naruchnye', 'chasy_nastennye', 'chasy_pesochnye'], snd: 'v15', fx: 'fx-swing' },
+  { q: 'Покажи часы, где живёт кукушка', img: 'chasy_kukushka', opts: ['chasy_kukushka', 'chasy_nastennye', 'chasy_pesochnye'], snd: 'v16', fx: 'fx-bounce' }
+];
+var d4r = 0, d4Err = 0, d4Busy = false, d4Timer = null;
+function resetD4() {
+  d4r = 0; d4Err = 0; d4Busy = false; clearTimeout(d4Timer);
+  document.getElementById('d4skip').style.display = 'none';
+  document.getElementById('d4rew').classList.remove('show');
+  buildD4();
+}
+function buildD4() {
+  var g = document.getElementById('d4grid');
+  g.innerHTML = '';
+  var pool = shuffle(D4R[d4r].opts.slice());
+  pool.forEach(function (img, idx) {
+    var d = document.createElement('div');
+    d.className = 'card';
+    if (idx === 2) { d.style.gridColumn = '1 / -1'; d.style.justifySelf = 'center'; }
+    d.innerHTML = '<img src="images/' + img + '.jpg" alt="">';
+    d.addEventListener('click', function () { d4ans(img, d); });
+    g.appendChild(d);
+  });
+  document.getElementById('d4q').textContent = D4R[d4r].q + '?';
+  if (d4r > 0) playSound(D4R[d4r].snd);
+}
+function d4ans(img, d) {
+  if (d4Busy) return;
+  var r = D4R[d4r];
+  if (img !== r.img) {
+    d4Err++; if (d4Err >= 3) document.getElementById('d4skip').style.display = 'inline-block';
+    almost(); d.classList.add('shake'); setTimeout(function () { d.classList.remove('shake'); }, 450);
+    return;
+  }
+  d4Busy = true;
+  d.classList.add('pick');
+  d.querySelector('img').classList.add(r.fx);
+  praise();
+  d4Timer = setTimeout(function () {
+    d4r++;
+    if (d4r >= D4R.length) {
+      document.getElementById('d4rew').classList.add('show');
+      playSound('v17');
+      markStar(3);
+    } else { d4Busy = false; buildD4(); }
+  }, 1600);
+}
+function skipD4() { clearTimeout(d4Timer); d4Busy = false; d4r++; if (d4r >= D4R.length) { document.getElementById('d4rew').classList.add('show'); playSound('v17'); markStar(3); } else buildD4(); }
+
+/* ===== ЗАДАНИЕ 6. ЛАПКИ И СОСИСКИ ===== */
+var d6Err = 0, d6Busy = false, d6Laps = 0, d6Eaten = 0;
+function resetD6() {
+  d6Err = 0; d6Busy = false; d6Laps = 0; d6Eaten = 0;
+  document.getElementById('d6skip').style.display = 'none';
+  document.getElementById('d6rew').classList.remove('show');
+  document.getElementById('d6r1').style.display = 'block';
+  document.getElementById('d6r2').style.display = 'none';
+  document.getElementById('d6q2').style.display = 'none';
+  document.getElementById('d6cnt1').textContent = 'Лапок посчитано: 0';
+  document.getElementById('d6ex1').textContent = '4 + 4 = ?';
+  document.getElementById('d6cnt2').textContent = 'Съедено: 0 из 5';
+  document.getElementById('d6ex2').textContent = '10 − 3 − 2 = ?';
+  ['lapsY', 'lapsM'].forEach(function (id) {
+    var el = document.getElementById(id);
+    el.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+      let b = document.createElement('button');
+      b.className = 'lap';
+      b.addEventListener('click', function () { d6lap(b); });
+      el.appendChild(b);
+    }
+  });
+  var sos = document.getElementById('d6sos');
+  sos.innerHTML = '';
+  for (let k = 0; k < 10; k++) {
+    let s = document.createElement('div');
+    s.className = 'sos';
+    s.innerHTML = '<img src="images/sosiska.jpg" alt="">';
+    s.addEventListener('click', function () { d6sos(s); });
+    sos.appendChild(s);
+  }
+  playSound('v18', function () { playSound('v18b'); });
+}
+function d6lap(b) {
+  if (d6Busy || b.classList.contains('lit')) return;
+  b.classList.add('lit');
+  d6Laps++;
+  document.getElementById('d6cnt1').textContent = 'Лапок посчитано: ' + d6Laps;
+}
+function d6ans1(v) {
+  if (d6Busy) return;
+  if (v !== 8) {
+    d6Err++; if (d6Err >= 3) document.getElementById('d6skip').style.display = 'inline-block';
+    almost();
+    return;
+  }
+  d6Busy = true;
+  document.getElementById('d6ex1').textContent = '4 + 4 = 8';
+  praise();
+  setTimeout(function () {
+    document.getElementById('d6r1').style.display = 'none';
+    document.getElementById('d6r2').style.display = 'block';
+    d6Busy = false;
+    playSound('v19');
+  }, 1300);
+}
+function d6sos(s) {
+  if (d6Busy || d6Eaten >= 5 || s.classList.contains('eaten')) return;
+  s.classList.add('eaten');
+  d6Eaten++;
+  document.getElementById('d6cnt2').textContent = 'Съедено: ' + d6Eaten + ' из 5';
+  if (d6Eaten === 5) document.getElementById('d6q2').style.display = 'block';
+}
+function d6ans2(v) {
+  if (d6Busy) return;
+  if (v !== 5) {
+    d6Err++; if (d6Err >= 3) document.getElementById('d6skip').style.display = 'inline-block';
+    almost();
+    return;
+  }
+  d6Busy = true;
+  document.getElementById('d6ex2').textContent = '10 − 3 − 2 = 5';
+  document.getElementById('d6rew').classList.add('show');
+  playSound('v20');
+  markStar(4);
+}
+function skipD6() { document.getElementById('d6rew').classList.add('show'); playSound('v20'); markStar(4); }
+
+/* ===== ЗАДАНИЕ 7. НАЙДИ ОДИНАКОВЫЕ ===== */
+var D7A = ['chasy_a', 'chasy_b', 'chasy_c', 'chasy_d1', 'chasy_d2', 'chasy_e'];
+var D7B = ['pes_a', 'pes_a2', 'pes_b', 'pes_c', 'pes_d', 'pes_e'];
+var D7C = ['chasy_naruchnye', 'nar_a2', 'nar_b', 'nar_c', 'nar_d', 'nar_e'];
+var d7r = 0, d7sel = -1, d7Err = 0, d7Busy = false, d7Order = [];
+function resetD7() {
+  d7r = 0; d7sel = -1; d7Err = 0; d7Busy = false;
+  document.getElementById('d7skip').style.display = 'none';
+  document.getElementById('d7rew').classList.remove('show');
+  buildD7();
+}
+function d7pairIdx(arr) { return [arr.indexOf('chasy_d1'), arr.indexOf('chasy_d2')]; }
+function d7pairIdx2(arr) { return (d7r === 1) ? [arr.indexOf('pes_a'), arr.indexOf('pes_a2')] : [arr.indexOf('chasy_naruchnye'), arr.indexOf('nar_a2')]; }
+function buildD7() {
+  var g = document.getElementById('d7grid');
+  g.innerHTML = '';
+  var pool = (d7r === 0) ? D7A.slice() : (d7r === 1 ? D7B.slice() : D7C.slice());
+  // перемешиваем так, чтобы пара не оказалась рядом (одна строка, соседние колонки)
+  var ok = false;
+  while (!ok) {
+    d7Order = shuffle([0, 1, 2, 3, 4, 5]);
+    var pi = (d7r === 0) ? d7pairIdx(d7Order.map(function (i) { return pool[i]; })) : d7pairIdx2(d7Order.map(function (i) { return pool[i]; }));
+    var sameRow = Math.floor(pi[0] / 2) === Math.floor(pi[1] / 2);
+    var adjacent = Math.abs(pi[0] - pi[1]) === 1 && sameRow;
+    ok = !adjacent;
+  }
+  document.getElementById('d7sub').textContent = (d7r === 0)
+    ? 'Только двое часов одинаковые — найди пару!'
+    : (d7r === 1 ? 'А теперь песочные часы — найди пару!' : 'А теперь наручные часы — найди пару!');
+  d7Order.forEach(function (i) {
+    var d = document.createElement('div');
+    d.className = 'card';
+    d.dataset.i = i;
+    d.innerHTML = '<img src="images/' + pool[i] + '.jpg" alt="">';
+    d.addEventListener('click', function () { d7ans(d); });
+    g.appendChild(d);
+  });
+  if (d7r === 0) playSound('v21');
+}
+function d7ans(d) {
+  if (d7Busy) return;
+  var i = parseInt(d.dataset.i, 10);
+  if (d7sel < 0) { d7sel = i; d.classList.add('pick'); return; }
+  if (i === d7sel) return;
+  var cards = document.querySelectorAll('#d7grid .card');
+  var pool = (d7r === 0) ? D7A : (d7r === 1 ? D7B : D7C);
+  var a = pool[d7sel], b = pool[i];
+  var isPair = (a === 'chasy_d1' && b === 'chasy_d2') || (a === 'chasy_d2' && b === 'chasy_d1')
+            || (a === 'pes_a' && b === 'pes_a2') || (a === 'pes_a2' && b === 'pes_a')
+            || (a === 'chasy_naruchnye' && b === 'nar_a2') || (a === 'nar_a2' && b === 'chasy_naruchnye');
+  if (!isPair) {
+    d7Err++; if (d7Err >= 3) document.getElementById('d7skip').style.display = 'inline-block';
+    almost();
+    cards[d7Order.indexOf(d7sel)].classList.remove('pick');
+    d7sel = -1;
+    d7Busy = true;
+    setTimeout(function () { d7Busy = false; }, 600);
+    return;
+  }
+  d7Busy = true;
+  cards[d7Order.indexOf(d7sel)].classList.add('pick');
+  cards[d7Order.indexOf(i)].classList.add('pick');
+  cards[d7Order.indexOf(d7sel)].querySelector('img').classList.add('fx-blink');
+  cards[d7Order.indexOf(i)].querySelector('img').classList.add('fx-blink');
+  praise();
+  setTimeout(function () {
+    d7Busy = false; d7sel = -1;
+    if (d7r === 0) { d7r = 1; buildD7(); }
+    else if (d7r === 1) { d7r = 2; buildD7(); }
+    else d7win();
+  }, 1500);
+}
+function d7win() {
+  document.getElementById('d7rew').classList.add('show');
+  praise();
+  markStar(5);
+}
+function skipD7() { d7win(); }
+
+/* ===== ЗВЁЗДОЧКИ-ПРОГРЕСС ===== */
+var starState = [0, 0, 0, 0, 0, 0];
+function markStar(i) {
+  if (starState[i]) return;
+  starState[i] = 1;
+  var s = '';
+  for (var k = 0; k < 6; k++) s += starState[k] ? '⭐' : '☆';
+  document.querySelectorAll('.topbar .stars').forEach(function (el) { el.textContent = s; });
+}
+
+/* ===== ВСТУПЛЕНИЯ ЗАДАНИЙ ===== */
+function onScreen(id) {
+  if (id === 'scr-d1') { resetD1(); playSound('v01'); }
+  if (id === 'scr-d2') { resetD2(); playSound('v03'); }
+  if (id === 'scr-d3') { resetD3(); playSound('v05', function () { playSound('v06'); }); }
+  if (id === 'scr-posl') { /* пояснение пословицы не нужно (правка Наташи) */ }
+  if (id === 'scr-d4') { resetD4(); playSound('v12', function () { playSound('v13'); }); }
+  if (id === 'scr-d6') { resetD6(); }
+  if (id === 'scr-d7') { resetD7(); }
+  if (id === 'scr-final') { playSound('v23'); }
+}
+var _origGo = goScreen;
+goScreen = function (id) { showScreen(id); onScreen(id); };
+showScreen = function (id) {
+  hush();
+  document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('on'); });
+  document.getElementById(id).classList.add('on');
+  curScreen = id;
+  if (id === 'scr-title') { var lv = document.getElementById('logoV'); lv.play().catch(function () {}); }
+  if (id === 'scr-vhod') preloadV('vVhod');
+  if (id === 'scr-posl') preloadV('vPosl');
+  if (id === 'scr-itog') preloadV('vItog');
+  if (id === 'scr-final') preloadV('vZvez');
+  window.scrollTo(0, 0);
+};
+
+/* ===== ФИНАЛ ===== */
+var vZ = document.getElementById('vZvez');
+vZ.addEventListener('ended', function () { document.getElementById('d10again').style.display = 'inline-block'; });
+setTimeout(function () { if (curScreen === 'scr-final') document.getElementById('d10again').style.display = 'inline-block'; }, 12000);
+function playAgain() { location.reload(); }
+
+/* логотип на титуле */
+var lv = document.getElementById('logoV');
+try { lv.play().catch(function () {}); } catch (e) {}
+</script>
+</body>
+</html>
